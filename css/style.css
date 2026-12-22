@@ -169,7 +169,95 @@ body {
 #hero {
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  /* Light theme: dark copy on a soft, pastel lily backdrop */
+  --hero-text: var(--text-color);
+  --hero-copy-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="dark"] #hero {
+  --hero-text: #ffffff;
+  --hero-copy-shadow: 0 2px 12px rgba(0, 0, 0, 0.9),
+    0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* Animated lily canvas, confined to the hero.
+   Inverting the black-backed artwork turns it into a pastel lily on white so
+   it matches the light site; dark mode keeps the original colours. */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+  transform: scale(0.9);
+  filter: invert(1) hue-rotate(180deg) saturate(0.85) opacity(0.32);
+}
+
+[data-theme="dark"] .hero-bg {
+  filter: none;
+  transform: none;
+}
+
+/* Soft halo behind the copy, plus a fade into the following section */
+#hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+      ellipse 45% 40% at 50% 46%,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.22) 55%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0) 82%, var(--bg-primary) 100%);
+}
+
+[data-theme="dark"] #hero::before {
+  background: radial-gradient(
+      ellipse 45% 40% at 50% 46%,
+      rgba(0, 0, 0, 0.45) 0%,
+      rgba(0, 0, 0, 0.15) 55%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 82%, var(--bg-primary) 100%);
+}
+
+#hero .header-container {
+  position: relative;
+  z-index: 2;
+}
+
+#hero h1,
+#hero .content-text h2,
+#hero .content-text p {
+  color: var(--hero-text);
+  text-shadow: var(--hero-copy-shadow);
+}
+
+#hero .content-text p {
+  opacity: 0.85;
+}
+
+/* Light mode uses the site's own button; dark mode needs a bright CTA */
+#hero .btn-secondary {
+  background-color: var(--bg-secondary);
+  color: var(--bg-primary);
+}
+
+[data-theme="dark"] #hero .btn-secondary {
+  background: var(--primary-color);
+  color: #111111;
+}
+
+#hero .btn-secondary:hover {
+  opacity: 0.85;
 }
 
 .profile-image {
@@ -431,29 +519,6 @@ body {
 
 #education .info-card {
   text-align: center;
-}
-
-/* Mobile menu layering fix: navbar and open menu stay above hero content
-   (the hero profile image runs an infinite transform animation, which
-   creates its own stacking layer that could paint over the menu) */
-.navbar {
-  z-index: 1000;
-}
-
-.header-container {
-  position: relative;
-  z-index: 0;
-}
-
-@media (max-width: 670px) {
-  .navbar .nav-menu {
-    z-index: 1000;
-  }
-
-  .hamburger {
-    position: relative;
-    z-index: 1001;
-  }
 }
 
 /* My Tools */
